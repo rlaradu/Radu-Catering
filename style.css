@@ -109,23 +109,35 @@ ul, ol { list-style: none; }
 /* ---------- Navbar ---------- */
 .navbar {
     position: fixed; top: 0; left: 0; width: 100%; z-index: 9999;
-    padding: 1.25rem 0;
-    transition: background 0.3s ease, padding 0.3s ease, box-shadow 0.3s ease;
+    padding: 1rem 0;
+    transition: padding 0.3s ease;
 }
-.navbar.scrolled {
-    background: rgba(0, 0, 0, 0.88);
+.navbar.scrolled { padding: 0.5rem 0; }
+
+/* Fundal care se estompează treptat spre poză (fără margine dură) */
+.navbar::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 170%; z-index: -1;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.5) 45%, rgba(0, 0, 0, 0) 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    pointer-events: none;
+    transition: background 0.3s ease;
+}
+.navbar.scrolled::before {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.7) 50%, rgba(0, 0, 0, 0) 100%);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    padding: 0.6rem 0;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
 }
+
+.nav-links a, .logo img { text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); }
 
 .nav-container {
     max-width: 1280px; margin: 0 auto; padding: 0 1.5rem;
     display: flex; align-items: center; justify-content: space-between; gap: 2rem;
 }
 
-.logo img { height: 68px; width: auto; transition: height 0.3s ease; }
-.navbar.scrolled .logo img { height: 52px; }
+.logo img { height: 60px; width: auto; transition: height 0.3s ease; }
+.navbar.scrolled .logo img { height: 50px; }
 
 .nav-links { display: flex; gap: 2.25rem; margin: 0 auto; }
 .nav-links a {
@@ -158,7 +170,7 @@ ul, ol { list-style: none; }
     position: relative;
     min-height: 100vh;
     display: flex; flex-direction: column; justify-content: flex-end;
-    background: #111 url('images/hero.webp') center/cover no-repeat;
+    background: #111 url('images/hero-desktop.webp') center/cover no-repeat;
 }
 
 .hero-overlay {
@@ -333,12 +345,12 @@ ul, ol { list-style: none; }
 /* ---------- Galerie ---------- */
 .gallery { padding: 6rem 0; background: var(--bg); }
 
-.gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.85rem; max-width: 1000px; margin: 0 auto; }
 
 .gallery-item {
     position: relative; overflow: hidden;
-    aspect-ratio: 4 / 3;
-    border-radius: var(--radius);
+    aspect-ratio: 4 / 5;
+    border-radius: 10px;
     background: var(--bg-card);
 }
 
@@ -449,6 +461,7 @@ ul, ol { list-style: none; }
     .trust-bar li:nth-child(2) { border-right: none; }
     .trust-bar li:nth-child(-n + 2) { border-bottom: 1px solid var(--line); }
     .services-grid { grid-template-columns: repeat(2, 1fr); }
+    .gallery-grid { grid-template-columns: repeat(3, 1fr); }
     .contact-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -477,7 +490,7 @@ ul, ol { list-style: none; }
     .logo img { height: 56px; }
     .nav-container { gap: 1rem; }
 
-    .hero { background-image: url('images/hero-mobile.webp'); }
+    .hero { background-image: url('images/hero-mobil.webp'); }
     .hero-overlay { background: linear-gradient(to bottom, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.8)); }
     .hero-content { padding-top: 8rem; }
     .hero-buttons .btn { width: 100%; }

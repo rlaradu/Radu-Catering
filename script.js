@@ -215,24 +215,46 @@ function checkMenuAvailability() {
 checkMenuAvailability();
 
 // ===================================================
-// GALERIE FOTO
+// GALERIE FOTO (după nume de fișier)
 // ===================================================
-// Cum adaugi poze: pune fișierele în folderul images/galerie/ (recomandat .webp sau .jpg,
-// maximum ~1600px lățime) și adaugă câte o linie în lista de mai jos, de exemplu:
-//   { src: 'images/galerie/platou-nunta.webp', alt: 'Platou festiv pentru nuntă' },
-// Cât timp lista e goală, site-ul afișează spații rezervate.
+// Pune pozele în images/galerie/ cu numele galerie-1, galerie-2, galerie-3 ... (până la GALLERY_SLOTS).
+// Formate acceptate: .webp, .jpg, .jpeg, .png. Nu mai trebuie modificat nimic în cod:
+// site-ul afișează automat pozele care există și ignoră numerele lipsă.
+// Cât timp nu există nicio poză, apar spații rezervate. Descrierea (alt) vine din GALLERY_ALT, opțional.
 
-const GALLERY_IMAGES = [
-    // { src: 'images/galerie/foto-1.webp', alt: 'Descriere foto' },
-];
+const GALLERY_SLOTS = 12;
+const GALLERY_EXT = ['webp', 'jpg', 'jpeg', 'png'];
+const GALLERY_ALT = {
+    // 1: 'Platou festiv pentru nuntă',
+};
 
-(function initGallery() {
+function loadFirstExisting(base) {
+    return new Promise((resolve) => {
+        let i = 0;
+        const tryNext = () => {
+            if (i >= GALLERY_EXT.length) return resolve(null);
+            const src = base + '.' + GALLERY_EXT[i++];
+            const img = new Image();
+            img.onload = () => resolve(src);
+            img.onerror = tryNext;
+            img.src = src;
+        };
+        tryNext();
+    });
+}
+
+(async function initGallery() {
     const grid = document.getElementById('gallery-grid');
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
     if (!grid) return;
 
-    if (GALLERY_IMAGES.length === 0) {
+    const slots = Array.from({ length: GALLERY_SLOTS }, (_, i) => i + 1);
+    const found = (await Promise.all(
+        slots.map(async (n) => ({ n, src: await loadFirstExisting('images/galerie/galerie-' + n) }))
+    )).filter(item => item.src);
+
+    if (found.length === 0) {
         const camera = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
         for (let i = 0; i < 6; i++) {
             const div = document.createElement('div');
@@ -243,12 +265,13 @@ const GALLERY_IMAGES = [
         return;
     }
 
-    GALLERY_IMAGES.forEach(({ src, alt }) => {
+    found.forEach(({ n, src }) => {
+        const alt = GALLERY_ALT[n] || 'Fotografie din galeria Radu Catering';
         const figure = document.createElement('figure');
         figure.className = 'gallery-item';
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.setAttribute('aria-label', 'Mărește: ' + alt);
+        btn.setAttribute('aria-label', 'Mărește fotografia ' + n);
         const img = document.createElement('img');
         img.src = src;
         img.alt = alt;
