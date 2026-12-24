@@ -180,7 +180,11 @@ async function fetchDailyMenu() {
 // MENIU DESCHIS / ÎNCHIS
 // ===================================================
 
-function checkMenuAvailability() {
+function isMenuEnabledFromConfig() {
+    return typeof MENIU_ACTIV === 'undefined' ? true : Boolean(MENIU_ACTIV);
+}
+
+function checkMenuAvailability(menuEnabled = isMenuEnabledFromConfig()) {
     const { day, hour } = getBucharestNow();
 
     const activeMenu = document.getElementById('active-menu-container');
@@ -189,7 +193,8 @@ function checkMenuAvailability() {
     const closedDesc = closedMenu.querySelector('p');
 
     const isWeekend = !MENU_DAYS.includes(day);
-    const isOpen = !isWeekend && hour >= MENU_OPEN_HOUR && hour < MENU_CLOSE_HOUR;
+    const showWeekendMessage = !menuEnabled || isWeekend;
+    const isOpen = !showWeekendMessage && hour >= MENU_OPEN_HOUR && hour < MENU_CLOSE_HOUR;
 
     if (isOpen) {
         activeMenu.style.display = 'block';
@@ -199,7 +204,7 @@ function checkMenuAvailability() {
         activeMenu.style.display = 'none';
         closedMenu.style.display = 'flex';
 
-        if (isWeekend) {
+        if (showWeekendMessage) {
             closedTitle.textContent = 'Un weekend delicios!';
             closedDesc.innerHTML = 'Meniul zilei este disponibil doar de <strong>luni până vineri</strong>. Vă așteptăm cu un meniu proaspăt de la începutul săptămânii!';
         } else if (hour < MENU_OPEN_HOUR) {
@@ -212,7 +217,22 @@ function checkMenuAvailability() {
     }
 }
 
-checkMenuAvailability();
+const initialMenuEnabled = isMenuEnabledFromConfig();
+checkMenuAvailability(initialMenuEnabled);
+
+if (window.location.protocol.startsWith('http')) {
+    fetch('meniu-activ.js', { cache: 'no-store' })
+        .then(res => (res.ok ? res.text() : ''))
+        .then(text => {
+            const match = /^\s*(?:(?:const|let|var)\s+)?MENIU_ACTIV\s*=\s*(true|false)\b/m.exec(text);
+            if (!match) return;
+            const freshEnabled = match[1] === 'true';
+            if (freshEnabled !== initialMenuEnabled) {
+                checkMenuAvailability(freshEnabled);
+            }
+        })
+        .catch(() => { /* păstrăm valoarea din scriptul încărcat */ });
+}
 
 // ===================================================
 // GALERIE FOTO (după nume de fișier)
